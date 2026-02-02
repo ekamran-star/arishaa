@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Will You Be My Valentine?</title>
+<style>
+/* Basic Styles */
+body, html {
+height: 100%;
+margin: 0; padding: 0;
+font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+background: #ffd1dc;
+display: flex;
+align-items: center;
+justify-content: center;
+flex-direction: column;
+color: #8b0038;
+user-select: none;
+}
+
+.container {
+text-align: center;
+max-width: 400px;
+padding: 20px;
+background: #ffd1dc;
+border-radius: 12px;
+box-shadow: 0 0 15px pink;
+}
+
+h1 {
+font-size: 2.5rem;
+margin-bottom: 10px;
+}
+
+h2 {
+font-weight: normal;
+font-size: 1.5rem;
+margin-bottom: 25px;
+}
+
+button {
+background-color: #ff3366;
+border: none;
+color: white;
+padding: 12px 25px;
+font-size: 1.1rem;
+max-width: 100px;
+border-radius: 50px;
+cursor: pointer;
+margin: 10px;
+box-shadow: 0 6px 10px rgba(255, 51, 102, 0.6);
+transition: all 0.3s ease;
+position: relative;
+}
+
+button:hover {
+background-color: #ff1a4d;
+}
+
+#noBtn {
+background-color: #f5f5f5;
+color: #8b0038;
+box-shadow: 0 6px 10px rgba(139,0,56,0.4);
+position: relative;
+left: 0;
+}
+
+.hidden {
+display: none;
+}
+
+/* Black screen full page */
+#fireworksScreen {
+position: fixed;
+top: 0; left: 0; right: 0; bottom: 0;
+background: black;
+display: flex;
+justify-content: center;
+align-items: center;
+z-index: 1000;
+flex-direction: column;
+}
+
+#fireworksCanvas {
+width: 100vw;
+height: 100vh;
+}
+
+/* Love page */
+#lovePage {
+display: none;
+background: #ffc0cb;
+height: 100vh;
+width: 100vw;
+color: #8b0038;
+font-size: 3rem;
+font-weight: bold;
+display: flex;
+align-items: center;
+justify-content: center;
+text-align: center;
+padding: 20px;
+flex-direction: column;
+}
+
+#lovePage span {
+margin-top: 15px;
+font-size: 1.2rem;
+color: #4b0040;
+}
+
+/* No button changing messages container */
+#noMessages {
+margin-top: 20px;
+color: #8b0038;
+font-weight: bold;
+font-size: 1.3rem;
+cursor: pointer;
+}
+
+</style>
+</head>
+<body>
+
+<div class="container" id="mainContainer">
+<h1>Bilal</h1>
+<h2>Will you be my Valentine? ❤️</h2>
+<div>
+<button id="yesBtn">Yes ❤️</button>
+<button id="noBtn">No</button>
+</div>
+</div>
+
+<!-- Fireworks screen -->
+<div id="fireworksScreen" class="hidden">
+<canvas id="fireworksCanvas"></canvas>
+</div>
+
+<!-- Love page after fireworks -->
+<div id="lovePage">
+mou dhoke aaa chikne😭😂☝️
+<span>Click Ok or Like 💭</span>
+<button id="okBtn" style="margin-top:20px; padding:10px 20px; font-size:1.2rem; border-radius:12px; background:#ff4d79; color:white; border:none; cursor:pointer;">Ok</button>
+</div>
+
+<!-- No messages appear here -->
+<div id="noMessages"></div>
+
+<script>
+// Variables
+const yesBtn = document.getElementById('yesBtn');
+const noBtn = document.getElementById('noBtn');
+const fireworksScreen = document.getElementById('fireworksScreen');
+const fireworksCanvas = document.getElementById('fireworksCanvas');
+const lovePage = document.getElementById('lovePage');
+const okBtn = document.getElementById('okBtn');
+const mainContainer = document.getElementById('mainContainer');
+const noMessages = document.getElementById('noMessages');
+
+let noTextSequence = [
+"are you sure chikne🥹",
+"really!?😒",
+"sure?!",
+"try again",
+"tu laik hi nhi hai chikne😒😒",
+"lanat teri chakal te 🤲",
+"click yes or dye🙂☝️"
+];
+let noSeqIndex = 0;
+
+// Handling Yes Button Click
+yesBtn.addEventListener('click', () => {
+// Hide main container and show fireworks
+mainContainer.style.display = 'none';
+noMessages.style.display = 'none';
+fireworksScreen.classList.remove('hidden');
+startFireworks();
+
+// After 5 seconds hide fireworks and show love page
+setTimeout(() => {
+fireworksScreen.classList.add('hidden');
+lovePage.style.display = 'flex';
+}, 5000);
+});
+
+// OK button on love page
+okBtn.addEventListener('click', () => {
+alert("You clicked Ok! ❤️");
+// You can add further logic or redirect here if needed
+});
+
+// Handling No Button Click
+noBtn.addEventListener('click', () => {
+moveNoButton();
+showNextNoMessage();
+});
+
+// Function to move No button randomly around within container
+function moveNoButton(){
+// Get container dimensions
+const containerRect = mainContainer.getBoundingClientRect();
+// Calculate random left offset within container width minus button width
+const maxX = containerRect.width - noBtn.offsetWidth;
+// Calculate random top offset within container height minus button height
+const maxY = containerRect.height - noBtn.offsetHeight;
+
+const randomX = Math.floor(Math.random() * maxX);
+const randomY = Math.floor(Math.random() * maxY);
+
+noBtn.style.position = 'absolute';
+noBtn.style.left = randomX + "px";
+noBtn.style.top = randomY + "px";
+}
+
+// Show no messages sequentially on clicking the messages themselves
+function showNextNoMessage() {
+// If noMessages empty, show first message
+if (!noMessages.textContent) {
+noMessages.textContent = noTextSequence[noSeqIndex];
+noSeqIndex++;
+}
+else {
+noMessages.addEventListener('click', function handler() {
+if (noSeqIndex < noTextSequence.length) {
+noMessages.textContent = noTextSequence[noSeqIndex];
+noSeqIndex++;
+} else {
+// After last message enable Yes button again or final message
+noMessages.textContent = "";
+noSeqIndex = 0;
+}
+noMessages.removeEventListener('click', handler);
+});
+}
+}
+
+// --- Fireworks effect from https://codepen.io/jh3y/pen/QWqqgWQ ---
+const ctx = fireworksCanvas.getContext('2d');
+fireworksCanvas.width = window.innerWidth;
+fireworksCanvas.height = window.innerHeight;
+
+let fireworks = [];
+let particles = [];
+
+function random(min, max) {
+return Math.random() * (max - min) + min;
+}
+
+class Firework {
+constructor(sx, sy, tx, ty) {
+this.x = sx;
+this.y = sy;
+this.sx = sx;
+this.sy = sy;
+this.tx = tx;
+this.ty = ty;
+this.distanceToTarget = dist(sx, sy, tx, ty);
+this.distanceTraveled = 0;
+this.coordinates = [];
+this.coordinateCount = 3;
+while(this.coordinateCount--) {
+this.coordinates.push([this.x, this.y]);
+}
+this.angle = Math.atan2(ty - sy, tx - sx);
+this.speed = 2;
+this.acceleration = 1.05;
+this.brightness = random(50, 70);
+this.targetRadius = 1;
+}
+
+update(index) {
+this.coordinates.pop();
+this.coordinates.unshift([this.x, this.y]);
+
+if(this.targetRadius < 8) {
+this.targetRadius += 0.3;
+} else {
+this.targetRadius = 1;
+}
+
+this.speed *= this.acceleration;
+
+let vx = Math.cos(this.angle) * this.speed;
+let vy = Math.sin(this.angle) * this.speed;
+this.distanceTraveled = dist(this.sx, this.sy, this.x + vx, this.y + vy);
+
+if(this.distanceTraveled >= this.distanceToTarget) {
+createParticles(this.tx, this.ty);
+fireworks.splice(index, 1);
+} else {
+this.x += vx;
+this.y += vy;
+}
+}
+
+draw() {
+ctx.beginPath();
+ctx.moveTo(this.coordinates[this.coordinates.length - 1][0], this.coordinates[this.coordinates.length - 1][1]);
+ctx.lineTo(this.x, this.y);
+ctx.strokeStyle = 'hsl(' + random(0, 360) + ', 100%, ' + this.brightness + '%)';
+ctx.stroke();
+
+ctx.beginPath();
+ctx.arc(this.tx, this.ty, this.targetRadius, 0, Math.PI *2);
+ctx.stroke();
+}
+}
+
+class Particle {
+constructor(x, y) {
+this.x = x;
+this.y = y;
+this.coordinates = [];
+this.coordinateCount = 5;
+while(this.coordinateCount--) {
+this.coordinates.push([this.x, this.y]);
+}
+this.angle = random(0, Math.PI * 2);
+this.speed = random(1, 10);
+this.friction = 0.95;
+this.gravity = 1;
+this.hue = random(0, 360);
+this.brightness = random(50, 80);
+this.alpha = 1;
+this.decay = random(0.015, 0.03);
+}
+
+update(index) {
+this.coordinates.pop();
+this.coordinates.unshift([this.x, this.y]);
+this.speed *= this.friction;
+this.x += Math.cos(this.angle) * this.speed;
+this.y += Math.sin(this.angle) * this.speed + this.gravity;
+this.alpha -= this.decay;
+
+if(this.alpha <= 0) {
+particles.splice(index,1);
+}
+}
+
+draw() {
+ctx.beginPath();
+ctx.moveTo(this.coordinates[this.coordinates.length -1][0], this.coordinates[this.coordinates.length -1][1]);
+ctx.lineTo(this.x, this.y);
+ctx.strokeStyle = 'hsla(' + this.hue + ', 100%, ' + this.brightness + '%, ' + this.alpha + ')';
+ctx.stroke();
+}
+}
+
+function createParticles(x, y) {
+let particleCount = 30;
+while(particleCount--) {
+particles.push(new Particle(x, y));
+}
+}
+
+function dist(aX, aY, bX, bY) {
+let x = bX - aX;
+let y = bY - aY;
+return Math.sqrt(x*x + y*y);
+}
+
+function loop() {
+requestAnimationFrame(loop);
+ctx.globalCompositeOperation = 'destination-out';
+ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
+ctx.fillRect(0, 0, fireworksCanvas.width, fireworksCanvas.height);
+ctx.globalCompositeOperation = 'lighter';
+
+let i = fireworks.length;
+while (i--) {
+fireworks[i].draw();
+fireworks[i].update(i);
+}
+
+let j = particles.length;
+while(j--) {
+particles[j].draw();
+particles[j].update(j);
+}
+
+if (Math.random() < 0.05) {
+let startX = Math.random() * fireworksCanvas.width;
+let targetX = Math.random() * fireworksCanvas.width;
+let targetY = Math.random() * fireworksCanvas.height / 2;
+fireworks.push(new Firework(startX, fireworksCanvas.height, targetX, targetY));
+}
+}
+
+// Start fireworks animation loop
+function startFireworks() {
+fireworks = [];
+particles = [];
+loop();
+}
+
+window.addEventListener('resize', () => {
+fireworksCanvas.width = window.innerWidth;
+fireworksCanvas.height = window.innerHeight;
+});
+
+</script>
+
+</body>
+</html>
